@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Business Outreach</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;margin:0}
+.card{background:#1e293b;border:1px solid #334155;border-radius:.75rem;padding:1.5rem}
+.inp{background:#0f172a;border:1px solid #334155;color:#e2e8f0;border-radius:.5rem;padding:.625rem 1rem;width:100%;outline:none}
+.inp:focus{border-color:#3b82f6}
+.btn{padding:.5rem 1.25rem;border-radius:.5rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-pri{background:#3b82f6;color:#fff}.btn-pri:hover{background:#2563eb}.btn-pri:disabled{opacity:.4;cursor:not-allowed}
+.btn-suc{background:#22c55e;color:#fff}.btn-suc:hover{background:#16a34a}
+.btn-dan{background:#ef4444;color:#fff}.btn-dan:hover{background:#dc2626}
+.btn-out{background:0 0;border:1px solid #334155;color:#94a3b8}.btn-out:hover{border-color:#3b82f6;color:#3b82f6}
+.tab{padding:.75rem 1.5rem;cursor:pointer;border-bottom:2px solid transparent;font-weight:500;color:#64748b}
+.tab:hover{color:#e2e8f0}.tab.active{color:#3b82f6;border-bottom-color:#3b82f6}
+.tc{display:none}.tc.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th{text-align:left;padding:.75rem;color:#64748b;font-weight:600;border-bottom:1px solid #334155}
+td{padding:.75rem;border-bottom:1px solid #1e293b}
+tr:hover td{background:rgba(59,130,246,.05)}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.badge{display:inline-block;padding:.125rem .625rem;border-radius:9999px;font-size:.75rem;font-weight:600}
+.b-pending{background:rgba(234,179,8,.15);color:#eab308}.b-running{background:rgba(59,130,246,.15);color:#60a5fa}
+.b-completed{background:rgba(34,197,94,.15);color:#22c55e}.b-failed{background:rgba(239,68,68,.15);color:#ef4444}
+.b-draft{background:rgba(148,163,184,.15);color:#94a3b8}.b-sent{background:rgba(34,197,94,.15);color:#22c55e}
+pre{white-space:pre-wrap;font-size:.8125rem;color:#94a3b8;max-height:150px;overflow-y:auto}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0f172a}::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp{width:18px;height:18px;border:3px solid #334155;border-top-color:#3b82f6;border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="max-w-7xl mx-auto p-4 md:p-6">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold"><span class="text-blue-500">◆</span> Business Outreach</h1>
+    <span class="flex items-center gap-1.5 text-sm text-gray-500"><span class="w-2 h-2 rounded-full bg-green-500"></span> Live</span>
+  </div>
+
+  <div class="flex gap-0 border-b border-gray-800 mb-6 overflow-x-auto" id="tabBar">
+    <div class="tab active" data-tab="scrape" onclick="switchTab('scrape')">🔍 Scrape</div>
+    <div class="tab" data-tab="leads" onclick="switchTab('leads')">📋 Leads</div>
+    <div class="tab" data-tab="generate" onclick="switchTab('generate')">✉️ Generate</div>
+    <div class="tab" data-tab="settings" onclick="switchTab('settings')">⚙️ Settings</div>
+  </div>
+
+  <!-- SCRAPE -->
+  <div id="t-scrape" class="tc active">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-4">New Scrape</h2>
+        <div class="space-y-4">
+          <div><label class="block text-sm text-gray-400 mb-1">Category</label><input id="sCat" class="inp" placeholder="e.g. bakery, dentist"></div>
+          <div><label class="block text-sm text-gray-400 mb-1">City</label><input id="sCity" class="inp" placeholder="e.g. florida, london"></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-sm text-gray-400 mb-1">Country</label><input id="sCountry" class="inp" placeholder="US" maxlength="2"></div>
+            <div><label class="block text-sm text-gray-400 mb-1">Max</label><input id="sMax" class="inp" type="number" value="20"></div>
+          </div>
+          <button onclick="startScrape()" id="scrapeBtn" class="btn btn-pri w-full">Start Scrape</button>
+          <div id="scrapeProg" class="hidden text-sm text-gray-400">Running... <span class="sp ml-2"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-4">Recent Scrapes</h2>
+        <div id="recentScrapes" class="text-sm text-gray-500">No scrapes yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADS -->
+  <div id="t-leads" class="tc">
+    <div class="card">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Leads</h2>
+        <select id="leadFilter" class="inp w-auto" onchange="loadLeads()"><option value="">All</option></select>
+      </div>
+      <div id="leadsWrap" class="text-sm text-gray-500 py-4">Select a scrape to view leads.</div>
+    </div>
+  </div>
+
+  <!-- GENERATE -->
+  <div id="t-generate" class="tc">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 card">
+        <h2 class="text-lg font-semibold mb-4">Generate Messages</h2>
+        <div class="space-y-4">
+          <div><label class="block text-sm text-gray-400 mb-1">Scrape</label>
+            <select id="genScrape" class="inp" onchange="onGenChange()"><option value="">Select</option></select></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-sm text-gray-400 mb-1">Provider</label>
+              <select id="genProv" class="inp" onchange="onProvChange()"><option value="openrouter">OpenRouter</option><option value="n8n">n8n</option></select></div>
+            <div id="genModelWrap"><label class="block text-sm text-gray-400 mb-1">Model</label>
+              <select id="genModel" class="inp"></select></div>
+            <div id="genWebhookWrap" class="hidden"><label class="block text-sm text-gray-400 mb-1">Webhook URL</label>
+              <select id="genWebhook" class="inp"></select></div>
+          </div>
+          <div id="genCustomWrap">
+            <label class="block text-sm text-gray-400 mb-1">Custom Model <button onclick="valModel()" class="text-blue-400 text-xs ml-2">Validate</button></label>
+            <div class="flex gap-2"><input id="genCustomModel" class="inp" placeholder="openai/gpt-4o"><span id="cmStatus" class="text-xs self-center"></span></div>
+          </div>
+          <div><label class="block text-sm text-gray-400 mb-1">Instructions</label>
+            <textarea id="genInstr" class="inp" rows="3" placeholder="Optional custom instructions..."></textarea></div>
+          <button onclick="genMsgs()" id="genBtn" class="btn btn-pri w-full">Generate</button>
+          <div id="genProg" class="hidden text-sm text-gray-400">Running... <span class="sp ml-2"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-3">Stats</h2>
+        <div class="text-sm text-gray-500 space-y-2">
+          <p>Leads: <span id="stLeads">0</span></p>
+          <p>Draft: <span id="stDraft">0</span></p>
+          <p>Sent: <span id="stSent">0</span></p>
+          <p>Failed: <span id="stFail">0</span></p>
+        </div>
+        <hr class="border-gray-800 my-3">
+        <button onclick="sendAll()" id="sendAllBtn" class="btn btn-suc w-full">Send All Drafts</button>
+      </div>
+    </div>
+    <div class="card mt-6">
+      <h2 class="text-lg font-semibold mb-3">Messages</h2>
+      <div id="msgList" class="text-sm text-gray-500">No messages yet.</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="t-settings" class="tc">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-4">🔑 API Keys</h2>
+        <div class="space-y-4">
+          <div><label class="block text-sm text-gray-400 mb-1">OpenRouter API Key</label>
+            <div class="flex gap-2"><input id="key-openrouter" class="inp" type="password" placeholder="sk-or-v1-..."><button onclick="testKey('openrouter')" class="btn btn-out text-sm">Test</button></div></div>
+          <div><label class="block text-sm text-gray-400 mb-1">Apify API Key</label>
+            <div class="flex gap-2"><input id="key-apify" class="inp" type="password" placeholder="apify_api_..."><button onclick="testKey('apify')" class="btn btn-out text-sm">Test</button></div></div>
+          <div><label class="block text-sm text-gray-400 mb-1">Brevo API Key</label>
+            <div class="flex gap-2"><input id="key-brevo" class="inp" type="password" placeholder="xkeysib-..."><button onclick="testKey('brevo')" class="btn btn-out text-sm">Test</button></div></div>
+          <div id="testRes" class="text-sm hidden"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-4">✉️ Sender</h2>
+        <div class="space-y-4">
+          <div><label class="block text-sm text-gray-400 mb-1">Name</label><input id="setSenderName" class="inp" placeholder="Business Outreach"></div>
+          <div><label class="block text-sm text-gray-400 mb-1">Email</label><input id="setSenderEmail" class="inp" placeholder="outreach@domain.com"></div>
+        </div>
+        <h2 class="text-lg font-semibold mt-6 mb-4">🤖 AI Defaults</h2>
+        <div class="space-y-4">
+          <div><label class="block text-sm text-gray-400 mb-1">Default Model</label><input id="setModel" class="inp" placeholder="mistralai/mistral-7b-instruct:free"></div>
+          <div><label class="block text-sm text-gray-400 mb-1">Instructions Template</label><textarea id="setInstr" class="inp" rows="3"></textarea></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-4">🔗 n8n Webhooks</h2>
+        <div id="whList" class="text-sm text-gray-500 mb-3">No webhooks.</div>
+        <div class="flex gap-2"><input id="newWh" class="inp" placeholder="https://n8n.../webhook/..."><button onclick="addWh()" class="btn btn-out text-sm">Add</button></div>
+      </div>
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-4">📊 Data</h2>
+        <button onclick="clearAll()" class="btn btn-dan text-sm">Clear All Data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let curScrapeId = 0, polls = {};
+const $ = id => document.getElementById(id);
+const esc = s => { if(!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+
+function api(action, o = {}) {
+  return fetch('/api/handler?action=' + action, {
+    method: o.method || 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: o.body ? JSON.stringify(o.body) : undefined
+  }).then(r => r.json());
+}
+
+function switchTab(n) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === n));
+  document.querySelectorAll('.tc').forEach(t => t.classList.toggle('active', t.id === 't-' + n));
+  if (n === 'leads') loadLeads();
+  if (n === 'generate') { loadGenScrapes(); loadMsgs(); }
+}
+
+// ---- SCRAPE ----
+async function startScrape() {
+  const cat = $('sCat').value.trim(), city = $('sCity').value.trim(), country = $('sCountry').value.trim().toUpperCase();
+  if (!cat || !city || !country) return alert('Fill all fields');
+  $('scrapeBtn').disabled = true; $('scrapeProg').classList.remove('hidden');
+  const d = await api('scrapes', { body: { category: cat, city, country, max_results: parseInt($('sMax').value) || 20 } });
+  if (d.scrape_id) pollTask('scrape', d.scrape_id, () => { $('scrapeBtn').disabled = false; $('scrapeProg').classList.add('hidden'); loadRecent(); loadGenScrapes(); });
+}
+
+async function loadRecent() {
+  const d = await api('scrapes', { method: 'GET' });
+  $('recentScrapes').innerHTML = !d.scrapes?.length ? 'No scrapes yet.' :
+    d.scrapes.slice(0, 10).map(s => `<div class="flex items-center justify-between py-2 border-b border-gray-800 last:border-0">
+      <div><span class="font-medium">${esc(s.category)}</span> <span class="text-gray-500 text-xs">${esc(s.city)}, ${s.country}</span> <span class="ml-2 badge b-${s.status}">${s.status}</span></div>
+      <div class="text-xs text-gray-500">${s.total_leads||0} leads</div></div>`).join('');
+}
+
+// ---- LEADS ----
+async function loadLeads() {
+  const sid = $('leadFilter').value;
+  $('leadsWrap').innerHTML = 'Loading... <span class="sp"></span>';
+  if (sid) {
+    const d = await api('scrape-detail', { method: 'GET', ...{} });
+    const r = await fetch('/api/handler?action=scrape-detail&id=' + sid);
+    const data = await r.json();
+    const leads = data.leads || [];
+    if (!leads.length) { $('leadsWrap').innerHTML = 'No leads.'; return; }
+    $('leadsWrap').innerHTML = `<div class="overflow-x-auto"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Rating</th></tr></thead><tbody>
+      ${leads.map(l => `<tr><td class="font-medium">${esc(l.name)}</td><td class="text-xs text-blue-400">${esc(l.email)}</td><td class="text-xs">${esc(l.phone)}</td><td>${l.rating ? '⭐ '+l.rating : '—'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  } else {
+    $('leadsWrap').innerHTML = 'Select a scrape to view leads.';
+  }
+}
+
+// ---- GENERATE ----
+async function loadGenScrapes() {
+  const d = await api('scrapes', { method: 'GET' });
+  const sel = $('genScrape'), flt = $('leadFilter');
+  const opts = (d.scrapes||[]).map(s => `<option value="${s.id}">#${s.id} ${esc(s.category)} ${esc(s.city)}</option>`).join('');
+  sel.innerHTML = '<option value="">Select</option>' + opts;
+  flt.innerHTML = '<option value="">All</option>' + opts;
+  loadModels(); loadWh();
+}
+
+async function loadModels() {
+  const d = await api('models');
+  const sel = $('genModel');
+  const models = d.models || [];
+  sel.innerHTML = '';
+  const free = models.filter(m => m.id.includes(':free'));
+  const paid = models.filter(m => !m.id.includes(':free'));
+  if (free.length) { const g = document.createElement('optgroup'); g.label = 'Free'; free.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.id; g.appendChild(o); }); sel.appendChild(g); }
+  if (paid.length) { const g = document.createElement('optgroup'); g.label = 'Paid'; paid.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.id; g.appendChild(o); }); sel.appendChild(g); }
+}
+
+async function loadWh() {
+  const d = await api('settings', { method: 'GET' });
+  const urls = d.n8n_webhooks ? d.n8n_webhooks.split(',').filter(Boolean) : [];
+  $('whList').innerHTML = urls.length ? urls.map(u => `<div class="flex justify-between py-1"><span class="text-xs">${u}</span><button onclick="rmWh('${u}')" class="text-red-400 text-xs">✕</button></div>`).join('') : 'No webhooks.';
+  const sel = $('genWebhook'); sel.innerHTML = urls.length ? urls.map(u => `<option value="${u}">${u}</option>`).join('') : '<option value="">No saved webhooks</option>';
+}
+
+async function addWh() {
+  const url = $('newWh').value.trim(); if (!url) return;
+  const d = await api('settings', { method: 'GET' });
+  const existing = d.n8n_webhooks ? d.n8n_webhooks.split(',').filter(Boolean) : [];
+  if (existing.includes(url)) return;
+  existing.push(url); $('newWh').value = '';
+  await api('settings', { body: { n8n_webhooks: existing.join(',') } });
+  loadWh();
+}
+
+async function rmWh(url) {
+  const d = await api('settings', { method: 'GET' });
+  const existing = d.n8n_webhooks ? d.n8n_webhooks.split(',').filter(Boolean) : [];
+  await api('settings', { body: { n8n_webhooks: existing.filter(u => u !== url).join(',') } });
+  loadWh();
+}
+
+function onProvChange() {
+  const p = $('genProv').value;
+  $('genModelWrap').classList.toggle('hidden', p !== 'openrouter');
+  $('genCustomWrap').classList.toggle('hidden', p !== 'openrouter');
+  $('genWebhookWrap').classList.toggle('hidden', p !== 'n8n');
+}
+
+async function valModel() {
+  const m = $('genCustomModel').value.trim(); if (!m) return;
+  $('cmStatus').innerHTML = '<span class="sp"></span>';
+  const d = await api('validate-model', { body: { model_id: m } });
+  $('cmStatus').innerHTML = d.valid ? '<span class="text-green-400">✓ Valid</span>' : '<span class="text-red-400">✗ Not found</span>';
+}
+
+function onGenChange() {
+  const id = parseInt($('genScrape').value); curScrapeId = id || 0;
+  if (curScrapeId) fetch('/api/handler?action=scrape-detail&id=' + curScrapeId).then(r => r.json()).then(d => {
+    $('stLeads').textContent = d.leads?.length || 0;
+    $('stDraft').textContent = d.messages?.filter(m => m.status === 'draft').length || 0;
+    $('stSent').textContent = d.messages?.filter(m => m.status === 'sent').length || 0;
+    $('stFail').textContent = d.messages?.filter(m => m.status === 'failed').length || 0;
+  });
+}
+
+async function genMsgs() {
+  const sid = parseInt($('genScrape').value);
+  if (!sid) return alert('Select a scrape');
+  $('genBtn').disabled = true; $('genProg').classList.remove('hidden');
+  const d = await api('generate', { body: { scrapeId: sid, provider: $('genProv').value, model: $('genModel').value || $('genCustomModel').value.trim(), webhook_url: $('genWebhook').value, instructions: $('genInstr').value }});
+  pollTask('generate', sid, () => { $('genBtn').disabled = false; $('genProg').classList.add('hidden'); loadMsgs(sid); onGenChange(); });
+}
+
+async function loadMsgs(sid) {
+  const id = sid || curScrapeId;
+  const url = '/api/handler?action=messages' + (id ? '&scrape_id=' + id : '');
+  const r = await fetch(url); const data = await r.json();
+  $('msgList').innerHTML = !data.messages?.length ? 'No messages generated yet.' :
+    data.messages.map(m => `<div class="border border-gray-800 rounded-lg p-4 mb-3">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex gap-2 items-center"><span class="badge b-${m.status}">${m.status}</span><span class="text-xs text-gray-500">${esc(m.provider||'')} ${m.model_used ? '· '+esc(m.model_used) : ''}</span></div>
+        <div class="flex gap-2">${m.status === 'draft' ? `<button onclick="sendOne(${m.id})" class="btn btn-suc text-xs py-1">Send</button>` : ''}<button onclick="delMsg(${m.id})" class="btn btn-dan text-xs py-1">✕</button></div>
+      </div>
+      <pre>${esc(m.content||'(empty)')}</pre>
+      ${m.error ? `<div class="text-red-400 text-xs mt-1">${esc(m.error)}</div>` : ''}
+    </div>`).join('');
+  if (id) onGenChange();
+}
+
+async function sendOne(mid) {
+  const d = await api('send', { body: { id: mid } });
+  if (d.success) loadMsgs(); else alert(d.error || 'Failed');
+}
+
+async function sendAll() {
+  const sid = parseInt($('genScrape').value);
+  if (!sid) return alert('Select a scrape');
+  if (!confirm('Send all draft messages for this scrape?')) return;
+  $('sendAllBtn').disabled = true;
+  await api('send-batch', { body: { scrapeId: sid } });
+  pollTask('send', sid, () => { $('sendAllBtn').disabled = false; loadMsgs(sid); onGenChange(); });
+}
+
+async function delMsg(mid) {
+  await api('delete-message', { body: { id: mid } }); loadMsgs();
+}
+
+// ---- SETTINGS ----
+async function loadSettings() {
+  const d = await api('settings', { method: 'GET' });
+  for (const [key, id] of Object.entries({ openrouter_api_key: 'key-openrouter', apify_api_key: 'key-apify', brevo_api_key: 'key-brevo', sender_name: 'setSenderName', sender_email: 'setSenderEmail', default_model: 'setModel', default_instructions: 'setInstr' })) {
+    if (d[key]) $(id).value = d[key];
+  }
+}
+
+async function saveAllSettings() {
+  await api('settings', { body: {
+    openrouter_api_key: $('key-openrouter').value, apify_api_key: $('key-apify').value, brevo_api_key: $('key-brevo').value,
+    sender_name: $('setSenderName').value, sender_email: $('setSenderEmail').value,
+    default_model: $('setModel').value, default_instructions: $('setInstr').value,
+  }});
+}
+
+async function testKey(provider) {
+  const key = { openrouter: 'key-openrouter', apify: 'key-apify', brevo: 'key-brevo' }[provider];
+  $('testRes').classList.remove('hidden'); $('testRes').innerHTML = 'Testing <span class="sp"></span>';
+  const d = await api('test', { body: { provider, key: $(key).value } });
+  $('testRes').innerHTML = d.success ? '<span class="text-green-400">✓ Connected</span>' : `<span class="text-red-400">✗ ${d.error||'Failed'}</span>`;
+  if (d.success) saveAllSettings();
+}
+
+async function clearAll() {
+  if (!confirm('Delete ALL data?')) return;
+  await api('clear'); loadRecent(); loadGenScrapes(); loadMsgs();
+}
+
+// ---- POLL ----
+function pollTask(type, refId, cb) {
+  const key = type + '_' + refId;
+  if (polls[key]) clearInterval(polls[key]);
+  polls[key] = setInterval(async () => {
+    const r = await fetch('/api/handler?action=task&type=' + type + '&refId=' + refId);
+    const d = await r.json();
+    if (['completed','failed','completed_with_errors'].includes(d.status)) {
+      clearInterval(polls[key]); delete polls[key]; if (cb) cb(d); loadRecent();
+    }
+  }, 3000);
+}
+
+// ---- INIT ----
+document.addEventListener('DOMContentLoaded', () => {
+  ['key-openrouter','key-apify','key-brevo','setSenderName','setSenderEmail','setModel','setInstr'].forEach(id => {
+    const el = $(id); if (el) { el.addEventListener('change', saveAllSettings); el.addEventListener('blur', saveAllSettings); }
+  });
+  loadSettings(); loadRecent(); loadGenScrapes();
+  setInterval(loadRecent, 5000);
+});
+</script>
+</body>
+</html>
