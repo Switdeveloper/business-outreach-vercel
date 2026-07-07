@@ -171,6 +171,13 @@ let curScrapeId = 0, polls = {};
 const $ = id => document.getElementById(id);
 const esc = s => { if(!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
 
+// ---- Last Memory (localStorage) ----
+const MEM = {
+  save(k, v) { try { localStorage.setItem('bo_' + k, JSON.stringify(v)); } catch {} },
+  load(k, def) { try { const v = localStorage.getItem('bo_' + k); return v ? JSON.parse(v) : def; } catch { return def; } },
+  remove(k) { try { localStorage.removeItem('bo_' + k); } catch {} }
+};
+
 function api(action, o = {}) {
   return fetch('/api/handler?action=' + action, {
     method: o.method || 'POST',
@@ -182,6 +189,7 @@ function api(action, o = {}) {
 function switchTab(n) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === n));
   document.querySelectorAll('.tc').forEach(t => t.classList.toggle('active', t.id === 't-' + n));
+  MEM.save('activeTab', n);
   if (n === 'leads') loadLeads();
   if (n === 'generate') { loadGenScrapes(); loadMsgs(); }
 }
@@ -190,6 +198,7 @@ function switchTab(n) {
 async function startScrape() {
   const cat = $('sCat').value.trim(), city = $('sCity').value.trim(), country = $('sCountry').value.trim().toUpperCase();
   if (!cat || !city || !country) return alert('Fill all fields');
+  MEM.save('lastScrape', { cat, city, country, max: parseInt($('sMax').value) || 20 });
   $('scrapeBtn').disabled = true; $('scrapeProg').classList.remove('hidden');
   const d = await api('scrapes', { body: { category: cat, city, country, max_results: parseInt($('sMax').value) || 20 } });
   if (d.scrape_id) pollTask('scrape', d.scrape_id, () => { $('scrapeBtn').disabled = false; $('scrapeProg').classList.add('hidden'); loadRecent(); loadGenScrapes(); });
@@ -206,6 +215,7 @@ async function loadRecent() {
 // ---- LEADS ----
 async function loadLeads() {
   const sid = $('leadFilter').value;
+  MEM.save('leadFilter', sid);
   $('leadsWrap').innerHTML = 'Loading... <span class="sp"></span>';
   if (sid) {
     const d = await api('scrape-detail', { method: 'GET', ...{} });
@@ -229,6 +239,13 @@ async function loadGenScrapes() {
   sel.innerHTML = '<option value="">Select</option>' + opts;
   flt.innerHTML = '<option value="">All</option>' + opts;
   loadModels(); loadWh();
+
+  // Restore last selected scrape
+  const lastId = MEM.load('genScrapeId', 0);
+  if (lastId && sel.querySelector(`option[value="${lastId}"]`)) {
+    sel.value = lastId;
+    onGenChange();
+  }
 }
 
 async function loadModels() {
@@ -268,6 +285,7 @@ async function rmWh(url) {
 
 function onProvChange() {
   const p = $('genProv').value;
+  MEM.save('genProvider', p);
   $('genModelWrap').classList.toggle('hidden', p !== 'openrouter');
   $('genCustomWrap').classList.toggle('hidden', p !== 'openrouter');
   $('genWebhookWrap').classList.toggle('hidden', p !== 'n8n');
@@ -282,6 +300,7 @@ async function valModel() {
 
 function onGenChange() {
   const id = parseInt($('genScrape').value); curScrapeId = id || 0;
+  MEM.save('genScrapeId', id);
   if (curScrapeId) fetch('/api/handler?action=scrape-detail&id=' + curScrapeId).then(r => r.json()).then(d => {
     $('stLeads').textContent = d.leads?.length || 0;
     $('stDraft').textContent = d.messages?.filter(m => m.status === 'draft').length || 0;
@@ -293,6 +312,10 @@ function onGenChange() {
 async function genMsgs() {
   const sid = parseInt($('genScrape').value);
   if (!sid) return alert('Select a scrape');
+  MEM.save('genModel', $('genModel').value);
+  MEM.save('genCustomModel', $('genCustomModel').value.trim());
+  MEM.save('genWebhook', $('genWebhook').value);
+  MEM.save('genInstr', $('genInstr').value);
   $('genBtn').disabled = true; $('genProg').classList.remove('hidden');
   const d = await api('generate', { body: { scrapeId: sid, provider: $('genProv').value, model: $('genModel').value || $('genCustomModel').value.trim(), webhook_url: $('genWebhook').value, instructions: $('genInstr').value }});
   pollTask('generate', sid, () => { $('genBtn').disabled = false; $('genProg').classList.add('hidden'); loadMsgs(sid); onGenChange(); });
@@ -381,6 +404,35 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   loadSettings(); loadRecent(); loadGenScrapes();
   setInterval(loadRecent, 5000);
+
+  // Restore custom model
+  const lastCustom = MEM.load('genCustomModel', '');
+  if (lastCustom) $('genCustomModel').value = lastCustom;
+
+  // Restore instructions
+  const lastInstr = MEM.load('genInstr', '');
+  if (lastInstr) $('genInstr').value = lastInstr;
+
+  // Restore provider
+  const lastProv = MEM.load('genProvider', 'openrouter');
+  if (lastProv) { $('genProv').value = lastProv; onProvChange(); }
+
+  // Restore lead filter
+  const lastLeadFilt = MEM.load('leadFilter', '');
+  if (lastLeadFilt) $('leadFilter').value = lastLeadFilt;
+
+  // Restore last active tab
+  const lastTab = MEM.load('activeTab', 'scrape');
+  switchTab(lastTab);
+
+  // Restore scrape form
+  const lastScrape = MEM.load('lastScrape', null);
+  if (lastScrape) {
+    if ($('sCat')) $('sCat').value = lastScrape.cat || '';
+    if ($('sCity')) $('sCity').value = lastScrape.city || '';
+    if ($('sCountry')) $('sCountry').value = lastScrape.country || '';
+    if ($('sMax')) $('sMax').value = lastScrape.max || 20;
+  }
 });
 </script>
 </body>
